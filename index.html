@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+<title>Glass Tuning Brașov — Premium Auto Services</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          gold: '#C8A96E',
+          'gold-light': '#E8CC99',
+          'gold-dark': '#8B6914',
+          blue:  { hub: '#4A9EBF' },
+          orange:{ hub: '#E07B54' },
+          green: { hub: '#7FB069' },
+        },
+        fontFamily: {
+          display: ['Bebas Neue', 'sans-serif'],
+          body: ['DM Sans', 'sans-serif'],
+        },
+        backdropBlur: { xs: '2px' },
+      }
+    }
+  }
+</script>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  body{background:#000;font-family:'DM Sans',sans-serif;overflow-x:hidden;}
+  ::-webkit-scrollbar{width:4px;height:4px;}
+  ::-webkit-scrollbar-track{background:transparent;}
+  ::-webkit-scrollbar-thumb{background:#C8A96E44;border-radius:99px;}
+
+  @keyframes fadeUp{from{opacity:0;transform:translateY(24px);}to{opacity:1;transform:translateY(0);}}
+  @keyframes shimmer{0%{background-position:-200% center;}100%{background-position:200% center;}}
+  @keyframes pulse-ring{0%{transform:scale(1);opacity:.6;}100%{transform:scale(1.4);opacity:0;}}
+  @keyframes slide-in{from{opacity:0;transform:translateX(-16px);}to{opacity:1;transform:translateX(0);}}
+  @keyframes scale-in{from{opacity:0;transform:scale(.94);}to{opacity:1;transform:scale(1);}}
+
+  .fade-up{animation:fadeUp .55s cubic-bezier(.22,1,.36,1) forwards;}
+  .fade-up-d1{animation-delay:.07s;opacity:0;}
+  .fade-up-d2{animation-delay:.14s;opacity:0;}
+  .fade-up-d3{animation-delay:.21s;opacity:0;}
+  .fade-up-d4{animation-delay:.28s;opacity:0;}
+  .slide-in{animation:slide-in .4s cubic-bezier(.22,1,.36,1) forwards;}
+  .scale-in{animation:scale-in .35s cubic-bezier(.22,1,.36,1) forwards;}
+
+  .shimmer-text{
+    background:linear-gradient(90deg,#C8A96E 0%,#E8CC99 40%,#C8A96E 60%,#8B6914 100%);
+    background-size:200% auto;
+    -webkit-background-clip:text;
+    -webkit-text-fill-color:transparent;
+    animation:shimmer 3s linear infinite;
+  }
+  .glass{
+    background:rgba(255,255,255,.04);
+    backdrop-filter:blur(20px);
+    -webkit-backdrop-filter:blur(20px);
+    border:1px solid rgba(255,255,255,.08);
+  }
+  .glass-gold{
+    background:rgba(200,169,110,.07);
+    backdrop-filter:blur(20px);
+    -webkit-backdrop-filter:blur(20px);
+    border:1px solid rgba(200,169,110,.2);
+  }
+  .card-hover{transition:transform .25s cubic-bezier(.22,1,.36,1),border-color .25s,box-shadow .25s;}
+  .card-hover:hover{transform:translateY(-4px) scale(1.01);}
+  .card-hover:active{transform:scale(.97);}
+  .btn-press:active{transform:scale(.95);}
+
+  .noise::after{
+    content:'';position:absolute;inset:0;
+    background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events:none;opacity:.4;border-radius:inherit;
+  }
+
+  .progress-bar{transition:width .4s cubic-bezier(.22,1,.36,1);}
+  .tab-active::after{content:'';position:absolute;bottom:-1px;left:0;right:0;height:2px;border-radius:99px;}
+
+  /* bottom nav safe area */
+  .bottom-nav{padding-bottom:max(16px, env(safe-area-inset-bottom));}
+
+  /* horizontal scroll snap */
+  .snap-x-scroll{scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;}
+  .snap-x-scroll > *{scroll-snap-align:start;}
+
+  /* gradient borders */
+  .border-gold-gradient{position:relative;}
+  .border-gold-gradient::before{
+    content:'';position:absolute;inset:0;border-radius:inherit;padding:1px;
+    background:linear-gradient(135deg,rgba(200,169,110,.6),rgba(200,169,110,.1),rgba(200,169,110,.4));
+    -webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
+    mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
+    -webkit-mask-composite:xor;mask-composite:exclude;
+    pointer-events:none;
+  }
+
+  input[type=range]{-webkit-appearance:none;height:4px;border-radius:99px;background:rgba(200,169,110,.2);}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:#C8A96E;cursor:pointer;}
+</style>
+</head>
+<body class="bg-black text-white min-h-screen">
+<div id="root"></div>
+
+<script type="text/babel">
+const { useState, useEffect, useRef } = React;
+
+// ─── DATA ──────────────────────────────────────────────────────────────────
+const HUBS = [
+  {
+    id:'detailing', label:'Detailing', icon:'✦',
+    color:'#C8A96E', glow:'rgba(200,169,110,.25)',
+    gradient:'linear-gradient(135deg,#C8A96E22,#8B691408)',
+    tag:'PROTECȚIE',
+    hero:'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=800&q=80',
+    tagline:'Shine Beyond Perfect',
+    services:[
+      {name:'Polish Auto',price:'De la 350 RON',img:'https://images.unsplash.com/photo-1607860108855-64acf2078ed9?w=400&q=70',tag:'BESTSELLER'},
+      {name:'Protecție Ceramică',price:'De la 800 RON',img:'https://images.unsplash.com/photo-1616788494707-ec28f08d05a1?w=400&q=70',tag:'PRO'},
+      {name:'Folie PPF',price:'De la 1200 RON',img:'https://images.unsplash.com/photo-1577114963777-c5f3268c2c0b?w=400&q=70',tag:''},
+      {name:'Folii Geamuri',price:'De la 400 RON',img:'https://images.unsplash.com/photo-1574023278900-c26b72384b85?w=400&q=70',tag:''},
+    ],
+    upsell:{label:'Folie Protecție Faruri',desc:'Completează protecția mașinii tale'},
+    stats:['33.5K mașini','Garanție 12 ani','Llumar Partner'],
+  },
+  {
+    id:'electronica', label:'Electronică', icon:'◈',
+    color:'#4A9EBF', glow:'rgba(74,158,191,.25)',
+    gradient:'linear-gradient(135deg,#4A9EBF22,#1B6E8A08)',
+    tag:'TECH',
+    hero:'https://images.unsplash.com/photo-1612198188060-c7c2a3b66eae?w=800&q=80',
+    tagline:'Drive Smart, Stay Safe',
+    services:[
+      {name:'Alarme Auto',price:'De la 450 RON',img:'https://images.unsplash.com/photo-1558981403-c5f9899a28bc?w=400&q=70',tag:'VIPER'},
+      {name:'GPS Tracking',price:'De la 280 RON',img:'https://images.unsplash.com/photo-1605559424843-9e4c228bf1c2?w=400&q=70',tag:''},
+      {name:'Sonorizări',price:'De la 600 RON',img:'https://images.unsplash.com/photo-1545454675-3531b543be5d?w=400&q=70',tag:'ALPINE'},
+      {name:'Senzori Parcare',price:'De la 200 RON',img:'https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=400&q=70',tag:''},
+    ],
+    upsell:{label:'GPS + Alarmă Combo',desc:'Securitate completă cu 20% reducere'},
+    stats:['Viper Dealer','Alpine / Sony','Instalare în zi'],
+  },
+  {
+    id:'reparatii', label:'Reparații', icon:'⬡',
+    color:'#E07B54', glow:'rgba(224,123,84,.25)',
+    gradient:'linear-gradient(135deg,#E07B5422,#A6452208)',
+    tag:'FIX',
+    hero:'https://images.unsplash.com/photo-1486262715619-67b85e0b08d3?w=800&q=80',
+    tagline:'Restore. Perfect. Move On.',
+    services:[
+      {name:'Reparații Parbrize',price:'De la 150 RON',img:'https://images.unsplash.com/photo-1449965408869-eaa3f722e40d?w=400&q=70',tag:'RAPID'},
+      {name:'Recondiționare Faruri',price:'De la 200 RON',img:'https://images.unsplash.com/photo-1517153831597-4a3d0005df4f?w=400&q=70',tag:''},
+      {name:'Tapițerie Auto',price:'De la 500 RON',img:'https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=400&q=70',tag:'CUSTOM'},
+      {name:'Detailing Interior',price:'De la 250 RON',img:'https://images.unsplash.com/photo-1507136566006-cfc505b114fc?w=400&q=70',tag:''},
+    ],
+    upsell:{label:'Folie Anti-Impact Parbriz',desc:'Previne viitoarele ciobituri'},
+    stats:['11.4K parbrize','Glass Tech DE','Garanție 6 luni'],
+  },
+  {
+    id:'shop', label:'Shop', icon:'◉',
+    color:'#7FB069', glow:'rgba(127,176,105,.25)',
+    gradient:'linear-gradient(135deg,#7FB06922,#3D7A2E08)',
+    tag:'SHOP',
+    hero:'https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?w=800&q=80',
+    tagline:'Browse. Order. Drive.',
+    services:[
+      {name:'Produse Detailing',price:'De la 45 RON',img:'https://images.unsplash.com/photo-1579613832125-5d34a13ffe2a?w=400&q=70',tag:'NOU'},
+      {name:'Accesorii Auto',price:'De la 30 RON',img:'https://images.unsplash.com/photo-1493238792000-8113da705763?w=400&q=70',tag:''},
+      {name:'Jante & Anvelope',price:'De la 320 RON',img:'https://images.unsplash.com/photo-1486262322291-3126f33e6a4e?w=400&q=70',tag:''},
+      {name:'Frigidere Auto',price:'De la 580 RON',img:'https://images.unsplash.com/photo-1608069000966-4dd78c3d4ef5?w=400&q=70',tag:'PROMO'},
+    ],
+    upsell:{label:'Pachet Detailing Complet',desc:'Produse + montaj la reducere 25%'},
+    stats:['Livrare națională','Retur 30 zile','1000+ produse'],
+  },
+];
+
+const MARCI = ['BMW','Mercedes','Audi','Volkswagen','Dacia','Toyota','Ford','Renault','Hyundai','Skoda'];
+const MODELE = {
+  BMW:['Seria 1','Seria 3','Seria 5','X1','X3','X5','M3','M5'],
+  Mercedes:['A-Class','C-Class','E-Class','GLC','GLE','AMG GT'],
+  Audi:['A3','A4','A6','Q3','Q5','Q7','RS6'],
+  Volkswagen:['Golf','Passat','Tiguan','Polo','T-Roc'],
+  Dacia:['Duster','Logan','Sandero','Spring','Jogger'],
+  Toyota:['Yaris','Corolla','RAV4','Camry','GR86'],
+  Ford:['Fiesta','Focus','Puma','Kuga','Mustang'],
+  Renault:['Clio','Megane','Kadjar','Captur'],
+  Hyundai:['i20','i30','Tucson','Santa Fe','IONIQ'],
+  Skoda:['Octavia','Fabia','Karoq','Kodiaq'],
+};
+
+// ─── ICONS (inline SVG) ─────────────────────────────────────────────────────
+const Icon = ({ name, size=20, color='currentColor' }) => {
+  const paths = {
+    car: <><path d="M5 17H3a2 2 0 01-2-2V9a2 2 0 012-2h14a2 2 0 012 2v6a2 2 0 01-2 2h-2"/><path d="M7 17h10M7 17a2 2 0 01-2-2M17 17a2 2 0 002-2M5 9l2-5h10l2 5"/><circle cx="7" cy="17" r="1.5"/><circle cx="17" cy="17" r="1.5"/></>,
+    phone: <><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.81a19.79 19.79 0 01-3.07-8.63A2 2 0 012 .18h3a2 2 0 012 1.72 12.84 12.84 0 00.7 2.81 2 2 0 01-.45 2.11L6.09 7.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45 12.84 12.84 0 002.81.7A2 2 0 0122 16.92z"/></>,
+    star: <><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></>,
+    chevron: <polyline points="9 18 15 12 9 6"/>,
+    check: <polyline points="20 6 9 12 4 9"/>,
+    x: <><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></>,
+    menu: <><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></>,
+    search: <><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></>,
+    calendar: <><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></>,
+    arrow: <><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></>,
+    shield: <><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></>,
+    zap: <><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></>,
+    award: <><circle cx="12" cy="8" r="7"/><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/></>,
+    home: <><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></>,
+    grid: <><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></>,
+    filter: <><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></>,
+    shop: <><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></>,
+  };
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      {paths[name]}
+    </svg>
+  );
+};
+
+// ─── GLOBAL GARAGE FILTER BAR ───────────────────────────────────────────────
+function GarageBar({ onOpen, selectedCar }) {
+  return (
+    <button
+      onClick={onOpen}
+      className="btn-press w-full flex items-center gap-3 px-4 py-3 rounded-2xl glass-gold"
+      style={{minHeight:52}}
+    >
+      <div style={{color:'#C8A96E'}}><Icon name="car" size={20}/></div>
+      <div className="flex-1 text-left">
+        {selectedCar.marca ? (
+          <div className="text-sm font-medium text-white">
+            {selectedCar.marca} {selectedCar.model} {selectedCar.an}
+          </div>
+        ) : (
+          <div className="text-sm text-white/40">Selectează mașina ta</div>
+        )}
+        <div className="text-xs" style={{color:'#C8A96E88'}}>Filtrăm serviciile pentru tine</div>
+      </div>
+      <div style={{color:'#C8A96E44'}}><Icon name="chevron" size={16}/></div>
+    </button>
+  );
+}
+
+// ─── GARAGE CONFIGURATOR MODAL ──────────────────────────────────────────────
+function GarageModal({ onClose, onSelect }) {
+  const [step, setStep] = useState(1);
+  const [marca, setMarca] = useState('');
+  const [model, setModel] = useState('');
+  const [an, setAn] = useState('');
+  const years = Array.from({length:12},(_,i)=> String(2025-i));
+
+  const progress = step===1?33:step===2?66:100;
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-end justify-center" style={{background:'rgba(0,0,0,.85)',backdropFilter:'blur(8px)'}}>
+      <div className="w-full max-w-lg scale-in" style={{background:'#0A0A0A',borderRadius:'28px 28px 0 0',border:'1px solid rgba(200,169,110,.2)',maxHeight:'90vh',overflowY:'auto'}}>
+        {/* Handle */}
+        <div className="flex justify-center pt-4 pb-2">
+          <div className="w-10 h-1 rounded-full" style={{background:'rgba(255,255,255,.15)'}}/>
+        </div>
+        {/* Header */}
+        <div className="px-6 pb-4 flex items-center justify-between">
+          <div>
+            <div className="font-display text-2xl tracking-wider shimmer-text">GARAGE FILTER</div>
+            <div className="text-xs text-white/30 mt-0.5">Pasul {step} din 3</div>
+          </div>
+          <button onClick={onClose} className="btn-press w-10 h-10 rounded-full glass flex items-center justify-center">
+            <Icon name="x" size={18} color="rgba(255,255,255,.5)"/>
+          </button>
+        </div>
+        {/* Progress */}
+        <div className="mx-6 mb-6 h-1 rounded-full" style={{background:'rgba(255,255,255,.06)'}}>
+          <div className="h-full rounded-full progress-bar" style={{width:`${progress}%`,background:'linear-gradient(90deg,#C8A96E,#E8CC99)'}}/>
+        </div>
+
+        <div className="px-6 pb-8">
+          {step===1 && (
+            <div className="slide-in">
+              <div className="flex items-center gap-2 mb-5">
+                <Icon name="car" size={18} color="#C8A96E"/>
+                <span className="text-white/60 text-sm font-medium uppercase tracking-widest">Marca</span>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                {MARCI.map(m=>(
+                  <button key={m} onClick={()=>{setMarca(m);setModel('');setStep(2);}}
+                    className="btn-press card-hover relative py-4 rounded-2xl text-sm font-medium transition-all"
+                    style={{
+                      minHeight:52,
+                      background: marca===m?'rgba(200,169,110,.15)':'rgba(255,255,255,.03)',
+                      border: marca===m?'1px solid rgba(200,169,110,.5)':'1px solid rgba(255,255,255,.06)',
+                      color: marca===m?'#C8A96E':'rgba(255,255,255,.7)',
+                    }}>
+                    {m}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {step===2 && (
+            <div className="slide-in">
+              <button onClick={()=>setStep(1)} className="flex items-center gap-2 mb-5 text-white/40 text-xs hover:text-white/60 transition-colors">
+                ← {marca}
+              </button>
+              <div className="flex items-center gap-2 mb-5">
+                <Icon name="grid" size={18} color="#C8A96E"/>
+                <span className="text-white/60 text-sm font-medium uppercase tracking-widest">Model</span>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                {(MODELE[marca]||[]).map(m=>(
+                  <button key={m} onClick={()=>{setModel(m);setStep(3);}}
+                    className="btn-press py-4 rounded-2xl text-sm font-medium transition-all"
+                    style={{
+                      minHeight:52,
+                      background: model===m?'rgba(200,169,110,.15)':'rgba(255,255,255,.03)',
+                      border: model===m?'1px solid rgba(200,169,110,.5)':'1px solid rgba(255,255,255,.06)',
+                      color: model===m?'#C8A96E':'rgba(255,255,255,.7)',
+                    }}>
+                    {m}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {step===3 && (
+            <div className="slide-in">
+              <button onClick={()=>setStep(2)} className="flex items-center gap-2 mb-5 text-white/40 text-xs hover:text-white/60 transition-colors">
+                ← {marca} {model}
+              </button>
+              <div className="flex items-center gap-2 mb-5">
+                <Icon name="calendar" size={18} color="#C8A96E"/>
+                <span className="text-white/60 text-sm font-medium uppercase tracking-widest">Anul fabricației</span>
+              </div>
+              <div className="grid grid-cols-3 gap-3 mb-6">
+                {years.map(y=>(
+                  <button key={y} onClick={()=>setAn(y)}
+                    className="btn-press py-4 rounded-2xl text-sm font-medium transition-all"
+                    style={{
+                      minHeight:52,
+                      background: an===y?'rgba(200,169,110,.15)':'rgba(255,255,255,.03)',
+                      border: an===y?'1px solid rgba(200,169,110,.5)':'1px solid rgba(255,255,255,.06)',
+                      color: an===y?'#C8A96E':'rgba(255,255,255,.7)',
+                    }}>
+                    {y}
+                  </button>
+                ))}
+              </div>
+              {an && (
+                <button
+                  onClick={()=>{onSelect({marca,model,an});onClose();}}
+                  className="btn-press w-full py-4 rounded-2xl font-semibold text-sm tracking-widest text-black uppercase transition-all"
+                  style={{background:'linear-gradient(135deg,#C8A96E,#E8CC99)',minHeight:52}}>
+                  Aplică Filtrul ✦
+                </button>
+              )}
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── SERVICE CARD ───────────────────────────────────────────────────────────
+function ServiceCard({ service, hubColor }) {
+  return (
+    <div className="card-hover relative flex-shrink-0 overflow-hidden rounded-2xl"
+      style={{width:180,background:'#0A0A0A',border:'1px solid rgba(255,255,255,.06)'}}>
+      <div className="relative overflow-hidden" style={{height:120}}>
+        <img src={service.img} alt={service.name} className="w-full h-full object-cover transition-transform duration-500" style={{filter:'brightness(.85)'}} loading="lazy"/>
+        <div className="absolute inset-0" style={{background:`linear-gradient(to top,rgba(0,0,0,.9) 0%,transparent 60%)`}}/>
+        {service.tag && (
+          <div className="absolute top-2 right-2 text-xs font-semibold px-2 py-0.5 rounded-full"
+            style={{background:`${hubColor}22`,color:hubColor,border:`1px solid ${hubColor}44`,fontSize:9,letterSpacing:1}}>
+            {service.tag}
+          </div>
+        )}
+      </div>
+      <div className="p-3">
+        <div className="text-xs font-medium text-white/80 mb-1 leading-tight">{service.name}</div>
+        <div className="text-sm font-semibold" style={{color:hubColor}}>{service.price}</div>
+      </div>
+      {/* top accent line */}
+      <div className="absolute top-0 left-0 right-0 h-0.5 rounded-t-2xl" style={{background:`linear-gradient(90deg,${hubColor},transparent)`}}/>
+    </div>
+  );
+}
+
+// ─── UPSELL CARD ────────────────────────────────────────────────────────────
+function UpsellCard({ upsell, color }) {
+  return (
+    <div className="card-hover mx-1 p-4 rounded-2xl flex items-center gap-4 relative overflow-hidden"
+      style={{background:`${color}0A`,border:`1px solid ${color}25`}}>
+      <div className="absolute inset-0 pointer-events-none" style={{background:`radial-gradient(circle at 20% 50%,${color}08,transparent 60%)`}}/>
+      <div className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0" style={{background:`${color}15`}}>
+        <Icon name="zap" size={18} color={color}/>
+      </div>
+      <div className="flex-1 min-w-0">
+        <div className="text-xs mb-0.5" style={{color:`${color}88`,letterSpacing:2}}>RECOMANDAT PENTRU TINE</div>
+        <div className="text-sm font-semibold text-white truncate">{upsell.label}</div>
+        <div className="text-xs text-white/40 mt-0.5">{upsell.desc}</div>
+      </div>
+      <div style={{color:`${color}60`}}><Icon name="arrow" size={16}/></div>
+    </div>
+  );
+}
+
+// ─── HUB PAGE ───────────────────────────────────────────────────────────────
+function HubPage({ hub, selectedCar }) {
+  const tabs = ['Servicii','Portofoliu','Prețuri','Programare'];
+  const [activeTab, setActiveTab] = useState(0);
+  const stats = [
+    {icon:'award',label:hub.stats[0]},
+    {icon:'shield',label:hub.stats[1]},
+    {icon:'star',label:hub.stats[2]},
+  ];
+
+  return (
+    <div className="fade-up">
+      {/* Hero Banner */}
+      <div className="relative mx-4 mt-4 rounded-3xl overflow-hidden" style={{height:200}}>
+        <img src={hub.hero} alt={hub.name} className="absolute inset-0 w-full h-full object-cover" style={{filter:'brightness(.5)'}} loading="lazy"/>
+        <div className="absolute inset-0" style={{background:`linear-gradient(135deg,rgba(0,0,0,.6),${hub.color}22)`}}/>
+        <div className="absolute bottom-0 left-0 p-5">
+          <div className="text-xs font-semibold mb-1 px-2 py-0.5 rounded-full inline-block"
+            style={{background:`${hub.color}20`,color:hub.color,border:`1px solid ${hub.color}40`,letterSpacing:2,fontSize:10}}>
+            {hub.tag}
+          </div>
+          <div className="font-display text-3xl tracking-wider text-white mt-1">{hub.label.toUpperCase()}</div>
+          <div className="text-xs text-white/50 font-medium tracking-widest">{hub.tagline}</div>
+        </div>
+        <button className="btn-press absolute top-4 right-4 flex items-center gap-2 px-4 py-2 rounded-full text-xs font-semibold text-black"
+          style={{background:'linear-gradient(135deg,#C8A96E,#E8CC99)',minHeight:36}}>
+          <Icon name="calendar" size={14} color="#000"/>
+          Programare
+        </button>
+      </div>
+
+      {/* Tab Navigation */}
+      <div className="flex gap-1 mx-4 mt-4 p-1 rounded-2xl" style={{background:'rgba(255,255,255,.04)'}}>
+        {tabs.map((t,i)=>(
+          <button key={t} onClick={()=>setActiveTab(i)}
+            className="flex-1 py-2.5 rounded-xl text-xs font-medium transition-all"
+            style={{
+              minHeight:40,
+              background: activeTab===i?hub.color:'transparent',
+              color: activeTab===i?'#000':'rgba(255,255,255,.4)',
+              fontWeight: activeTab===i?600:400,
+            }}>
+            {t}
+          </button>
+        ))}
+      </div>
+
+      {/* Tab Content */}
+      {activeTab===0 && (
+        <div className="mt-4">
+          {/* Horizontal scroll services */}
+          <div className="flex gap-3 px-4 overflow-x-auto snap-x-scroll pb-2" style={{scrollbarWidth:'none'}}>
+            {hub.services.map((s,i)=>(
+              <ServiceCard key={i} service={s} hubColor={hub.color}/>
+            ))}
+          </div>
+
+          {/* Stats row */}
+          <div className="grid grid-cols-3 gap-2 mx-4 mt-4">
+            {stats.map((s,i)=>(
+              <div key={i} className="flex flex-col items-center gap-1.5 py-3 px-2 rounded-2xl text-center"
+                style={{background:'rgba(255,255,255,.03)',border:'1px solid rgba(255,255,255,.05)'}}>
+                <Icon name={s.icon} size={16} color={hub.color}/>
+                <div className="text-xs text-white/50 leading-tight">{s.label}</div>
+              </div>
+            ))}
+          </div>
+
+          {/* Upsell */}
+          <div className="mt-4 mx-3">
+            <UpsellCard upsell={hub.upsell} color={hub.color}/>
+          </div>
+        </div>
+      )}
+
+      {activeTab===1 && (
+        <div className="px-4 mt-4 fade-up">
+          <div className="grid grid-cols-2 gap-3">
+            {['https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=400&q=70',
+              'https://images.unsplash.com/photo-1607860108855-64acf2078ed9?w=400&q=70',
+              'https://images.unsplash.com/photo-1616788494707-ec28f08d05a1?w=400&q=70',
+              'https://images.unsplash.com/photo-1577114963777-c5f3268c2c0b?w=400&q=70',
+            ].map((img,i)=>(
+              <div key={i} className="card-hover relative rounded-2xl overflow-hidden" style={{height:140}}>
+                <img src={img} alt="" className="w-full h-full object-cover" loading="lazy"/>
+                <div className="absolute inset-0" style={{background:'linear-gradient(to top,rgba(0,0,0,.7),transparent)'}}/>
+                <div className="absolute bottom-2 left-3 text-xs text-white/60 font-medium">BMW M5 · 2024</div>
+              </div>
+            ))}
+          </div>
+          <button className="btn-press w-full mt-4 py-3.5 rounded-2xl text-sm font-medium text-white/60 transition-all"
+            style={{background:'rgba(255,255,255,.04)',border:'1px solid rgba(255,255,255,.07)',minHeight:52}}>
+            Vezi toate lucrările →
+          </button>
+        </div>
+      )}
+
+      {activeTab===2 && (
+        <div className="px-4 mt-4 space-y-3 fade-up">
+          {hub.services.map((s,i)=>(
+            <div key={i} className="flex items-center justify-between px-4 py-4 rounded-2xl"
+              style={{background:'rgba(255,255,255,.03)',border:'1px solid rgba(255,255,255,.06)'}}>
+              <div>
+                <div className="text-sm font-medium text-white">{s.name}</div>
+                <div className="text-xs text-white/30 mt-0.5">Durată: 2-4 ore</div>
+              </div>
+              <div>
+                <div className="text-base font-semibold text-right" style={{color:hub.color}}>{s.price}</div>
+                <div className="text-xs text-white/30 text-right mt-0.5">+ TVA</div>
+              </div>
+            </div>
+          ))}
+          <div className="p-4 rounded-2xl text-center" style={{background:`${hub.color}08`,border:`1px solid ${hub.color}20`}}>
+            <div className="text-xs mb-2" style={{color:hub.color,letterSpacing:2}}>GARANȚIE INCLUSĂ</div>
+            <div className="text-sm text-white/50">Toate prețurile includ garanție și manoperă</div>
+          </div>
+        </div>
+      )}
+
+      {activeTab===3 && (
+        <div className="px-4 mt-4 fade-up">
+          <div className="p-5 rounded-3xl space-y-4" style={{background:'rgba(255,255,255,.03)',border:'1px solid rgba(255,255,255,.06)'}}>
+            <div className="font-display text-2xl tracking-wider" style={{color:hub.color}}>PROGRAMARE ONLINE</div>
+            {[['Serviciu dorit','text','ex: Polish Auto'],['Telefon','tel','+40 7xx xxx xxx'],['Data preferată','date','']].map(([label,type,placeholder])=>(
+              <div key={label}>
+                <div className="text-xs text-white/30 mb-2 uppercase tracking-widest">{label}</div>
+                <input type={type} placeholder={placeholder}
+                  className="w-full px-4 py-3 rounded-xl text-sm text-white placeholder-white/20 outline-none transition-all"
+                  style={{background:'rgba(255,255,255,.05)',border:'1px solid rgba(255,255,255,.08)',minHeight:48,
+                  fontFamily:'DM Sans,sans-serif'}}
+                  onFocus={e=>{e.target.style.borderColor='rgba(200,169,110,.4)';}}
+                  onBlur={e=>{e.target.style.borderColor='rgba(255,255,255,.08)';}}
+                />
+              </div>
+            ))}
+            <button className="btn-press w-full py-4 rounded-2xl font-semibold text-sm tracking-widest text-black uppercase"
+              style={{background:'linear-gradient(135deg,#C8A96E,#E8CC99)',minHeight:52}}>
+              Trimite Cererea ✦
+            </button>
+          </div>
+        </div>
+      )}
+
+      <div className="h-28"/>
+    </div>
+  );
+}
+
+// ─── HOME PAGE ──────────────────────────────────────────────────────────────
+function HomePage({ onSelectHub, selectedCar, onOpenGarage }) {
+  return (
+    <div className="px-4 pt-4">
+      {/* Hero tagline */}
+      <div className="mb-6 fade-up">
+        <div className="text-xs text-white/30 tracking-widest mb-2 uppercase">Brașov · Est. 2003</div>
+        <div className="font-display leading-none" style={{fontSize:'clamp(42px,10vw,64px)'}}>
+          <span className="text-white">GLASS</span><br/>
+          <span className="shimmer-text">TUNING</span>
+        </div>
+        <div className="text-sm text-white/40 mt-2 font-light">20 ani experiență · 52.000+ clienți mulțumiți</div>
+      </div>
+
+      {/* Garage filter */}
+      <div className="mb-5 fade-up fade-up-d1">
+        <GarageBar onOpen={onOpenGarage} selectedCar={selectedCar}/>
+      </div>
+
+      {/* Hub cards */}
+      <div className="text-xs text-white/25 uppercase tracking-widest mb-3 fade-up fade-up-d2">Departamente</div>
+      <div className="grid grid-cols-2 gap-3 fade-up fade-up-d3">
+        {HUBS.map((hub,i)=>(
+          <button key={hub.id} onClick={()=>onSelectHub(hub.id)}
+            className="btn-press card-hover relative overflow-hidden rounded-3xl text-left"
+            style={{
+              minHeight:150,
+              background: hub.gradient,
+              border:`1px solid ${hub.color}20`,
+              padding:'18px 16px',
+            }}>
+            {/* Glow blob */}
+            <div className="absolute -bottom-6 -right-6 w-24 h-24 rounded-full pointer-events-none"
+              style={{background:hub.glow,filter:'blur(24px)'}}/>
+            <div className="text-2xl mb-3">{hub.icon}</div>
+            <div className="font-display text-lg tracking-wider text-white leading-tight">{hub.label.toUpperCase()}</div>
+            <div className="text-xs mt-1" style={{color:`${hub.color}80`}}>{hub.services.length} servicii</div>
+            <div className="absolute top-3 right-3 text-xs px-2 py-0.5 rounded-full"
+              style={{background:`${hub.color}18`,color:hub.color,border:`1px solid ${hub.color}30`,fontSize:9,letterSpacing:1}}>
+              {hub.tag}
+            </div>
+          </button>
+        ))}
+      </div>
+
+      {/* Trust stats */}
+      <div className="mt-5 fade-up fade-up-d4">
+        <div className="flex gap-3 overflow-x-auto snap-x-scroll pb-1" style={{scrollbarWidth:'none'}}>
+          {[
+            {n:'52K+',l:'Clienți'},
+            {n:'20',l:'Ani exp.'},
+            {n:'33K+',l:'Mașini infoliate'},
+            {n:'11K+',l:'Parbrize reparate'},
+          ].map((s,i)=>(
+            <div key={i} className="flex-shrink-0 text-center px-5 py-3 rounded-2xl snap-start"
+              style={{background:'rgba(255,255,255,.03)',border:'1px solid rgba(255,255,255,.05)'}}>
+              <div className="font-display text-2xl tracking-wider shimmer-text">{s.n}</div>
+              <div className="text-xs text-white/30 mt-0.5 whitespace-nowrap">{s.l}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* CTA phone */}
+      <a href="tel:0726285527"
+        className="btn-press mt-5 mb-4 flex items-center justify-center gap-3 w-full py-4 rounded-2xl font-semibold text-sm tracking-widest text-black uppercase"
+        style={{background:'linear-gradient(135deg,#C8A96E,#E8CC99)',minHeight:56}}>
+        <Icon name="phone" size={18} color="#000"/>
+        0726 285 527
+      </a>
+
+      <div className="h-28"/>
+    </div>
+  );
+}
+
+// ─── BOTTOM NAV ─────────────────────────────────────────────────────────────
+function BottomNav({ active, onNavigate }) {
+  const items = [
+    {id:'home',icon:'home',label:'Acasă'},
+    {id:'detailing',icon:'star',label:'Detailing'},
+    {id:'electronica',icon:'zap',label:'Electro'},
+    {id:'reparatii',icon:'shield',label:'Reparații'},
+    {id:'shop',icon:'shop',label:'Shop'},
+  ];
+  return (
+    <div className="fixed bottom-0 left-0 right-0 z-40 bottom-nav"
+      style={{background:'rgba(4,4,4,.92)',backdropFilter:'blur(24px)',WebkitBackdropFilter:'blur(24px)',
+      borderTop:'1px solid rgba(255,255,255,.06)'}}>
+      <div className="flex items-center justify-around px-2 pt-2" style={{maxWidth:480,margin:'0 auto'}}>
+        {items.map(item=>{
+          const hub = HUBS.find(h=>h.id===item.id);
+          const color = hub ? hub.color : '#C8A96E';
+          const isActive = active===item.id;
+          return (
+            <button key={item.id} onClick={()=>onNavigate(item.id)}
+              className="btn-press flex flex-col items-center gap-1 py-1 px-3 rounded-2xl transition-all"
+              style={{minWidth:52,minHeight:52,color: isActive ? color : 'rgba(255,255,255,.25)',
+              background: isActive ? `${color}10` : 'transparent'}}>
+              <Icon name={item.icon} size={20} color={isActive ? color : 'rgba(255,255,255,.3)'}/>
+              <span className="text-xs font-medium leading-none" style={{fontSize:9,letterSpacing:.5}}>
+                {item.label}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+// ─── STICKY HEADER ───────────────────────────────────────────────────────────
+function StickyHeader({ page, onBack, hub }) {
+  return (
+    <div className="sticky top-0 z-30 px-4 py-3 flex items-center justify-between"
+      style={{background:'rgba(0,0,0,.8)',backdropFilter:'blur(20px)',WebkitBackdropFilter:'blur(20px)',
+      borderBottom:'1px solid rgba(255,255,255,.04)'}}>
+      <div className="flex items-center gap-3">
+        {page!=='home' && (
+          <button onClick={onBack} className="btn-press w-9 h-9 rounded-xl glass flex items-center justify-center" style={{minWidth:36,minHeight:36}}>
+            <Icon name="chevron" size={18} color="rgba(255,255,255,.6)" style={{transform:'rotate(180deg)'}}/>
+          </button>
+        )}
+        <div>
+          <div className="font-display tracking-widest text-base" style={{color:hub?hub.color:'#C8A96E'}}>
+            {page==='home' ? 'GLASS TUNING' : (hub?.label||'').toUpperCase()}
+          </div>
+          {page==='home' && <div className="text-xs text-white/25" style={{fontSize:9,letterSpacing:2}}>BRAȘOV · LLUMAR PARTNER</div>}
+        </div>
+      </div>
+      <div className="flex items-center gap-2">
+        {page==='home' && (
+          <button className="btn-press w-9 h-9 rounded-xl glass flex items-center justify-center" style={{minWidth:36,minHeight:36}}>
+            <Icon name="search" size={16} color="rgba(255,255,255,.4)"/>
+          </button>
+        )}
+        <a href="tel:0726285527"
+          className="btn-press flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-black"
+          style={{background:'linear-gradient(135deg,#C8A96E,#E8CC99)',minHeight:36}}>
+          <Icon name="phone" size={13} color="#000"/>
+          <span className="hidden sm:inline">Sună</span>
+        </a>
+      </div>
+    </div>
+  );
+}
+
+// ─── APP ROOT ────────────────────────────────────────────────────────────────
+function App() {
+  const [page, setPage] = useState('home');
+  const [garageOpen, setGarageOpen] = useState(false);
+  const [selectedCar, setSelectedCar] = useState({marca:'',model:'',an:''});
+  const contentRef = useRef();
+
+  const hub = HUBS.find(h=>h.id===page);
+
+  const navigate = (id) => {
+    setPage(id);
+    if(contentRef.current) contentRef.current.scrollTo({top:0,behavior:'smooth'});
+  };
+
+  return (
+    <div className="flex flex-col min-h-screen bg-black" style={{maxWidth:480,margin:'0 auto',position:'relative'}}>
+      {/* Ambient background glow */}
+      <div className="fixed inset-0 pointer-events-none overflow-hidden" style={{zIndex:0}}>
+        <div className="absolute -top-40 -left-40 w-96 h-96 rounded-full" style={{background:'rgba(200,169,110,.04)',filter:'blur(80px)'}}/>
+        <div className="absolute top-1/2 -right-40 w-80 h-80 rounded-full" style={{background: hub?`${hub.color}05`:'rgba(74,158,191,.03)',filter:'blur(80px)',transition:'background 1s'}}/>
+      </div>
+
+      {/* Sticky Header */}
+      <div style={{position:'relative',zIndex:30}}>
+        <StickyHeader page={page} onBack={()=>navigate('home')} hub={hub}/>
+      </div>
+
+      {/* Scrollable Content */}
+      <div ref={contentRef} className="flex-1 overflow-y-auto" style={{position:'relative',zIndex:10}}>
+        {/* Garage filter sticky (hub pages only) */}
+        {page!=='home' && (
+          <div className="sticky top-0 z-20 px-4 py-2" style={{background:'rgba(0,0,0,.7)',backdropFilter:'blur(12px)'}}>
+            <GarageBar onOpen={()=>setGarageOpen(true)} selectedCar={selectedCar}/>
+          </div>
+        )}
+
+        {page==='home' && (
+          <HomePage onSelectHub={navigate} selectedCar={selectedCar} onOpenGarage={()=>setGarageOpen(true)}/>
+        )}
+        {HUBS.map(h=> page===h.id && (
+          <HubPage key={h.id} hub={h} selectedCar={selectedCar}/>
+        ))}
+      </div>
+
+      {/* Bottom Navigation */}
+      <BottomNav active={page} onNavigate={navigate}/>
+
+      {/* Garage Modal */}
+      {garageOpen && (
+        <GarageModal
+          onClose={()=>setGarageOpen(false)}
+          onSelect={(car)=>{setSelectedCar(car);setGarageOpen(false);}}
+        />
+      )}
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+</body>
+</html>
